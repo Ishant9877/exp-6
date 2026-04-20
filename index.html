@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bank Transaction System</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+
+    .box {
+      background: white;
+      padding: 15px;
+      margin: 10px auto;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px gray;
+    }
+
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Transaction System (Simulation)</h1>
+
+<div class="box" id="accounts"></div>
+
+<button onclick="transfer(200)">Transfer ₹200 (Success)</button>
+<button onclick="transfer(2000)">Transfer ₹2000 (Fail)</button>
+
+<h2>Transaction Logs</h2>
+<div class="box" id="logs"></div>
+
+<script>
+  // ===== Accounts =====
+  let accounts = {
+    Alice: 1000,
+    Bob: 500
+  };
+
+  let logs = [];
+
+  // ===== Display Accounts =====
+  function showAccounts() {
+    document.getElementById("accounts").innerHTML =
+      "Alice: ₹" + accounts.Alice + "<br>Bob: ₹" + accounts.Bob;
+  }
+
+  // ===== Display Logs =====
+  function showLogs() {
+    document.getElementById("logs").innerHTML =
+      logs.map(log => "<div>" + log + "</div>").join("");
+  }
+
+  // ===== Transaction with rollback =====
+  function transfer(amount) {
+
+    // Save previous state (for rollback)
+    let backup = { ...accounts };
+
+    try {
+      if (accounts.Alice < amount) {
+        throw new Error("Insufficient balance");
+      }
+
+      // Perform transaction
+      accounts.Alice -= amount;
+      accounts.Bob += amount;
+
+      logs.push("SUCCESS: ₹" + amount + " transferred");
+
+    } catch (err) {
+
+      // Rollback
+      accounts = backup;
+
+      logs.push("FAILED: " + err.message);
+    }
+
+    showAccounts();
+    showLogs();
+  }
+
+  // Initial display
+  showAccounts();
+</script>
+
+</body>
+</html>
